@@ -7,26 +7,54 @@ contains all the API functions.
 
 ## Implementation
 
+### Types of APIs
+
+The SDK APIs perform the following functions:
+
+1. Compliance checking
+   These functions verify a certain compliance factor and return a trilean result 
+   that indicates either compliance (negative), non-compliance (positive), or an 
+   undefined result. An example is VPN detection, which checks for VPN presence 
+   and returns a positive or negative result.
+
+2. Compliance forensics
+   These functions collect information that is not sufficient for a compliance 
+   evaluation, but is a helpful factor. An example is GPS coordinates, which can
+   later be compared against a list of compliant countries.
+
+3. Compliance assurance
+   These functions enforce compliance without returning the result. An example 
+   is a function that adds `FLAG_SECURE` to sensitive views on Android.
+
+4. Utility and setup
+   These functions are intended to set up the SDK.
+
 ### Code organization
 
-The SDK organizes the code by area of the compliance checks, for example there
-are areas for VPN detection, active call detection etc.
+The SDK organizes the code by compliance area, for example there
+are areas for VPN compliance, active call compliance etc.
 
-### Compliance checks results
+### Compliance checking
 
-All verification checks return `true` for a failed non-compliant result and 
-`false` code for a successful compliant result. In other words, compliance
-checks verify *non-compliance*.
+#### Compliance checks results
+
+All verification checks return an integer code:
+
+- `MCB_NON_COMPLIANT` = `-1` for a failed non-compliant result
+- `MCB_COMPLIANT`     =  `0` for a successful compliant result
+- `MCB_UNDEFINED`     =  `1` for an error or undefined result.
 
 Compliance checks can return the result synchronously, as a function return, 
 and asynchronously, as a callback.
 
-Synchronous functions have a `boolean` return type. 
+Synchronous functions have a `integer` return type. 
 
 Asynchronous functions return `void` and accept a callback that takes a 
-`boolean` parameter.
+`integer` result parameter.
 
-### Timing
+Compliance checking functions do not raise expected exceptions.
+
+#### Timing
 
 In context of timing, the SDK contains two types of compliance checks:
 
@@ -34,12 +62,12 @@ In context of timing, the SDK contains two types of compliance checks:
 - Continuous. These checks run periodically since their invocation, until they 
   are dismissed by a cancellation call.
 
-### One-time checks
+#### One-time checks
 
 One-time checks can run synchronously or asynchronously depending on the 
 expected duration of the check. 
 
-### Continous checks
+#### Continous checks
 
 Continuous checks run asynchronously in one decicated background thread spawned 
 by the SDK. That thread performs all checks that the user chose to schedule
