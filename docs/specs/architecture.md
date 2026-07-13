@@ -7,6 +7,13 @@ contains all the API functions.
 
 ## Implementation
 
+### Project composition
+
+The project consists of platform directories: currently `android` and `ios`.
+
+Inside every directory there's a project for the SDK and for a test application
+for that platform.
+
 ### Types of APIs
 
 The SDK APIs perform the following functions:
