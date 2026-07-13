@@ -3,8 +3,13 @@
     <string name="vpn_one_time">VPN Check (One-time)</string>
     <string name="vpn_continuous">VPN Check (Continuous)</string>
     <string name="vpn_section">VPN Detection</string>
+    <string name="active_call_one_time">Active Call Check (One-time)</string>
+    <string name="active_call_continuous">Active Call Check (Continuous)</string>
+    <string name="active_call_section">Active Call Detection</string>
     <string name="result_compliant">Compliant (no VPN)</string>
     <string name="result_non_compliant">Non-compliant (VPN active)</string>
+    <string name="result_active_call_compliant">Compliant (no call)</string>
+    <string name="result_active_call_non_compliant">Non-compliant (call active)</string>
     <string name="result_undefined">Undefined</string>
     <string name="continuous_banner_idle">Continuous check stopped</string>
 </resources>

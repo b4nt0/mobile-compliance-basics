@@ -19,6 +19,9 @@ dependencies {
 MobileComplianceBasics.init(this)
 ```
 
+For active call detection, also request `READ_PHONE_STATE` at runtime before invoking
+`checkActiveCall()` or `startActiveCallCheck()`. See [active call detection](active-call-detection.md).
+
 **Requirements:** `minSdk 24`, Java 17 toolchain for building.
 
 ## iOS (DYLIB)
@@ -55,7 +58,7 @@ let result = MobileComplianceBasics.shared.checkVpn()
 | Android | `android/test-app` | Open in Android Studio or `./gradlew :test-app:installDebug` |
 | iOS | `ios/TestApp/MCBTestApp.xcodeproj` | Open in Xcode, select a simulator, Run |
 
-Both apps exercise the real SDK (not mocks) and expose VPN one-time and continuous checks.
+Both apps exercise the real SDK (not mocks) and expose VPN and active call one-time and continuous checks.
 
 Build the test apps from the repository root:
 

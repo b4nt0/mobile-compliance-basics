@@ -1,5 +1,7 @@
 package com.mobilecompliancebasics.sdk
 
+import com.mobilecompliancebasics.sdk.activecall.ActiveCallProbeOutcome
+import com.mobilecompliancebasics.sdk.activecall.fakeActiveCallProbe
 import com.mobilecompliancebasics.sdk.continuous.ContinuousCheckScheduler
 import com.mobilecompliancebasics.sdk.vpn.VpnProbeOutcome
 import com.mobilecompliancebasics.sdk.vpn.fakeVpnProbe
@@ -60,5 +62,39 @@ class MobileComplianceBasicsTest {
         val latch = CountDownLatch(1)
         MobileComplianceBasics.startVpnCheck({ _ -> latch.countDown() }, 50L)
         assertTrue(latch.await(2, TimeUnit.SECONDS))
+    }
+
+    @Test
+    fun `checkActiveCall returns undefined when uninitialized`() {
+        assertEquals(MCBResult.MCB_UNDEFINED, MobileComplianceBasics.checkActiveCall())
+    }
+
+    @Test
+    fun `checkActiveCall uses injected probe`() {
+        MobileComplianceBasics.setActiveCallProbeForTesting(fakeActiveCallProbe(ActiveCallProbeOutcome.NO_CALL))
+        assertEquals(MCBResult.MCB_COMPLIANT, MobileComplianceBasics.checkActiveCall())
+    }
+
+    @Test
+    fun `start and stop active call check`() {
+        MobileComplianceBasics.continuousSchedulerOverride = ContinuousCheckScheduler(
+            postToMain = ContinuousCheckScheduler.synchronousPoster(),
+        )
+        MobileComplianceBasics.setActiveCallProbeForTesting(
+            fakeActiveCallProbe(ActiveCallProbeOutcome.CALL_ACTIVE),
+        )
+        val latch = CountDownLatch(1)
+        var result = MCBResult.MCB_UNDEFINED
+
+        MobileComplianceBasics.startActiveCallCheck({ value ->
+            result = value
+            latch.countDown()
+        }, intervalMs = 100L)
+
+        assertTrue(latch.await(2, TimeUnit.SECONDS))
+        assertEquals(MCBResult.MCB_NON_COMPLIANT, result)
+
+        MobileComplianceBasics.stopActiveCallCheck()
+        assertFalse(MobileComplianceBasics.isActiveCallCheckRunning())
     }
 }

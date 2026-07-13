@@ -34,4 +34,56 @@ final class MobileComplianceBasicsTests: XCTestCase {
         let sdk = MobileComplianceBasics(vpnProbe: FakeVpnProbe(outcome: .error))
         XCTAssertEqual(sdk.checkVpn(), MCBResult.undefined)
     }
+
+    func testCheckActiveCallUsesInjectedProbe() {
+        let sdk = MobileComplianceBasics(
+            vpnProbe: FakeVpnProbe(outcome: .noVpn),
+            activeCallProbe: FakeActiveCallProbe(outcome: .noCall)
+        )
+        XCTAssertEqual(sdk.checkActiveCall(), MCBResult.compliant)
+    }
+
+    func testStartAndStopActiveCallCheck() {
+        let scheduler = ContinuousCheckScheduler(mainQueue: .main)
+        let sdk = MobileComplianceBasics(
+            vpnProbe: FakeVpnProbe(outcome: .noVpn),
+            activeCallProbe: FakeActiveCallProbe(outcome: .callActive),
+            scheduler: scheduler
+        )
+        let expectation = expectation(description: "callback")
+
+        sdk.startActiveCallCheck(callback: { result in
+            XCTAssertEqual(result, MCBResult.nonCompliant)
+            expectation.fulfill()
+        }, intervalMs: 100)
+
+        waitForExpectations(timeout: 2.0)
+        sdk.stopActiveCallCheck()
+        XCTAssertFalse(sdk.isActiveCallCheckRunning())
+    }
+
+    func testStartActiveCallCheckUsesDefaultInterval() {
+        let scheduler = ContinuousCheckScheduler(mainQueue: .main)
+        let sdk = MobileComplianceBasics(
+            vpnProbe: FakeVpnProbe(outcome: .noVpn),
+            activeCallProbe: FakeActiveCallProbe(outcome: .noCall),
+            scheduler: scheduler
+        )
+        let expectation = expectation(description: "callback")
+
+        sdk.startActiveCallCheck(callback: { _ in
+            expectation.fulfill()
+        })
+
+        waitForExpectations(timeout: 2.0)
+        sdk.stopActiveCallCheck()
+    }
+
+    func testUndefinedActiveCallProbeReturnsUndefined() {
+        let sdk = MobileComplianceBasics(
+            vpnProbe: FakeVpnProbe(outcome: .noVpn),
+            activeCallProbe: FakeActiveCallProbe(outcome: .error)
+        )
+        XCTAssertEqual(sdk.checkActiveCall(), MCBResult.undefined)
+    }
 }

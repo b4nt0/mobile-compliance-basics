@@ -58,6 +58,33 @@
                 android:layout_height="wrap_content"
                 android:text="@string/vpn_continuous" />
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingBottom="8dp"
+                android:paddingTop="24dp"
+                android:text="@string/active_call_section"
+                android:textAppearance="?attr/textAppearanceHeadline6" />
+
+            <Button
+                android:id="@+id/activeCallOneTimeButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/active_call_one_time" />
+
+            <TextView
+                android:id="@+id/activeCallOneTimeResult"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingBottom="16dp"
+                android:paddingTop="8dp" />
+
+            <Button
+                android:id="@+id/activeCallContinuousButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/active_call_continuous" />
+
         </LinearLayout>
     </ScrollView>
 

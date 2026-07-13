@@ -2,45 +2,24 @@ import SwiftUI
 import MobileComplianceBasics
 
 struct ContentView: View {
-    @State private var oneTimeResult: Int?
-    @State private var continuousResult: Int?
-    @State private var continuousRunning = false
+    @State private var vpnOneTimeResult: Int?
+    @State private var vpnContinuousResult: Int?
+    @State private var vpnContinuousRunning = false
+
+    @State private var activeCallOneTimeResult: Int?
+    @State private var activeCallContinuousResult: Int?
+    @State private var activeCallContinuousRunning = false
 
     var body: some View {
         VStack(spacing: 0) {
-            if continuousRunning, let result = continuousResult {
+            if let result = continuousBannerResult {
                 banner(for: result)
             }
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("VPN Detection")
-                        .font(.title2)
-                        .padding(.bottom, 4)
-
-                    Button("VPN Check (One-time)") {
-                        oneTimeResult = MobileComplianceBasics.shared.checkVpn()
-                    }
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(Color.accentColor)
-                    .foregroundColor(.white)
-                    .cornerRadius(8)
-
-                    if let oneTimeResult = oneTimeResult {
-                        Text(resultLabel(oneTimeResult))
-                            .foregroundColor(resultColor(oneTimeResult))
-                    }
-
-                    Button("VPN Check (Continuous)") {
-                        toggleContinuous()
-                    }
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(continuousRunning ? Color.orange : Color.accentColor)
-                    .foregroundColor(.white)
-                    .cornerRadius(8)
-                    .opacity(continuousRunning ? 0.8 : 1.0)
+                    vpnSection
+                    activeCallSection
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
@@ -48,33 +27,143 @@ struct ContentView: View {
         }
     }
 
-    private func toggleContinuous() {
-        if continuousRunning {
+    private var continuousBannerResult: Int? {
+        if vpnContinuousRunning {
+            return vpnContinuousResult
+        }
+        if activeCallContinuousRunning {
+            return activeCallContinuousResult
+        }
+        return nil
+    }
+
+    private var vpnSection: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("VPN Detection")
+                .font(.title2)
+                .padding(.bottom, 4)
+
+            Button("VPN Check (One-time)") {
+                vpnOneTimeResult = MobileComplianceBasics.shared.checkVpn()
+            }
+            .buttonStyle(.borderedProminent)
+            .frame(maxWidth: .infinity)
+
+            if let vpnOneTimeResult = vpnOneTimeResult {
+                Text(vpnResultLabel(vpnOneTimeResult))
+                    .foregroundColor(resultColor(vpnOneTimeResult))
+            }
+
+            Button("VPN Check (Continuous)") {
+                toggleVpnContinuous()
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(vpnContinuousRunning ? .orange : .accentColor)
+            .frame(maxWidth: .infinity)
+            .opacity(vpnContinuousRunning ? 0.8 : 1.0)
+        }
+    }
+
+    private var activeCallSection: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Active Call Detection")
+                .font(.title2)
+                .padding(.top, 8)
+                .padding(.bottom, 4)
+
+            Button("Active Call Check (One-time)") {
+                activeCallOneTimeResult = MobileComplianceBasics.shared.checkActiveCall()
+            }
+            .buttonStyle(.borderedProminent)
+            .frame(maxWidth: .infinity)
+
+            if let activeCallOneTimeResult = activeCallOneTimeResult {
+                Text(activeCallResultLabel(activeCallOneTimeResult))
+                    .foregroundColor(resultColor(activeCallOneTimeResult))
+            }
+
+            Button("Active Call Check (Continuous)") {
+                toggleActiveCallContinuous()
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(activeCallContinuousRunning ? .orange : .accentColor)
+            .frame(maxWidth: .infinity)
+            .opacity(activeCallContinuousRunning ? 0.8 : 1.0)
+        }
+    }
+
+    private func toggleVpnContinuous() {
+        if vpnContinuousRunning {
             MobileComplianceBasics.shared.stopVpnCheck()
-            continuousRunning = false
-            continuousResult = nil
+            vpnContinuousRunning = false
+            vpnContinuousResult = nil
         } else {
-            continuousRunning = true
+            stopActiveCallContinuousIfRunning()
+            vpnContinuousRunning = true
             MobileComplianceBasics.shared.startVpnCheck(callback: { result in
-                continuousResult = result
+                vpnContinuousResult = result
             })
         }
     }
 
+    private func toggleActiveCallContinuous() {
+        if activeCallContinuousRunning {
+            stopActiveCallContinuousIfRunning()
+        } else {
+            stopVpnContinuousIfRunning()
+            activeCallContinuousRunning = true
+            MobileComplianceBasics.shared.startActiveCallCheck(callback: { result in
+                activeCallContinuousResult = result
+            })
+        }
+    }
+
+    private func stopVpnContinuousIfRunning() {
+        guard vpnContinuousRunning else { return }
+        MobileComplianceBasics.shared.stopVpnCheck()
+        vpnContinuousRunning = false
+        vpnContinuousResult = nil
+    }
+
+    private func stopActiveCallContinuousIfRunning() {
+        guard activeCallContinuousRunning else { return }
+        MobileComplianceBasics.shared.stopActiveCallCheck()
+        activeCallContinuousRunning = false
+        activeCallContinuousResult = nil
+    }
+
     private func banner(for result: Int) -> some View {
-        Text(resultLabel(result))
+        Text(continuousResultLabel(result))
             .frame(maxWidth: .infinity)
             .padding()
             .background(resultBackground(result))
             .foregroundColor(resultColor(result))
     }
 
-    private func resultLabel(_ result: Int) -> String {
+    private func continuousResultLabel(_ result: Int) -> String {
+        if vpnContinuousRunning {
+            return vpnResultLabel(result)
+        }
+        return activeCallResultLabel(result)
+    }
+
+    private func vpnResultLabel(_ result: Int) -> String {
         switch result {
         case MCBResult.compliant:
             return "Compliant (no VPN)"
         case MCBResult.nonCompliant:
             return "Non-compliant (VPN active)"
+        default:
+            return "Undefined"
+        }
+    }
+
+    private func activeCallResultLabel(_ result: Int) -> String {
+        switch result {
+        case MCBResult.compliant:
+            return "Compliant (no call)"
+        case MCBResult.nonCompliant:
+            return "Non-compliant (call active)"
         default:
             return "Undefined"
         }

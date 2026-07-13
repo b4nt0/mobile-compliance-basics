@@ -3,6 +3,8 @@ package com.mobilecompliancebasics.sdk
 import android.content.Context
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
+import com.mobilecompliancebasics.sdk.activecall.ActiveCallProbeOutcome
+import com.mobilecompliancebasics.sdk.activecall.fakeActiveCallProbe
 import com.mobilecompliancebasics.sdk.vpn.VpnProbeOutcome
 import com.mobilecompliancebasics.sdk.vpn.fakeVpnProbe
 import org.junit.After
@@ -51,6 +53,59 @@ class MobileComplianceBasicsRobolectricTest {
         }
 
         org.junit.Assert.assertEquals(MCBResult.MCB_COMPLIANT, result)
+        MobileComplianceBasics.stopVpnCheck()
+    }
+
+    @Test
+    fun init_configures_active_call_probe_and_checkActiveCall_returns_result() {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        MobileComplianceBasics.init(context)
+
+        val result = MobileComplianceBasics.checkActiveCall()
+        assertTrue(
+            result == MCBResult.MCB_COMPLIANT ||
+                result == MCBResult.MCB_NON_COMPLIANT ||
+                result == MCBResult.MCB_UNDEFINED,
+        )
+    }
+
+    @Test
+    fun default_scheduler_can_start_active_call_check_after_init() {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        MobileComplianceBasics.init(context)
+        MobileComplianceBasics.setActiveCallProbeForTesting(
+            fakeActiveCallProbe(ActiveCallProbeOutcome.NO_CALL),
+        )
+
+        var result = MCBResult.MCB_UNDEFINED
+        MobileComplianceBasics.startActiveCallCheck({ result = it })
+
+        val deadline = System.currentTimeMillis() + 2000
+        while (result == MCBResult.MCB_UNDEFINED && System.currentTimeMillis() < deadline) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(50)
+        }
+
+        org.junit.Assert.assertEquals(MCBResult.MCB_COMPLIANT, result)
+        MobileComplianceBasics.stopActiveCallCheck()
+    }
+
+    @Test
+    fun isActiveCallCheckRunning_reflects_active_check() {
+        MobileComplianceBasics.setActiveCallProbeForTesting(
+            fakeActiveCallProbe(ActiveCallProbeOutcome.NO_CALL),
+        )
+        MobileComplianceBasics.startActiveCallCheck({})
+        assertTrue(MobileComplianceBasics.isActiveCallCheckRunning())
+        MobileComplianceBasics.stopActiveCallCheck()
+        assertNotEquals(true, MobileComplianceBasics.isActiveCallCheckRunning())
+    }
+
+    @Test
+    fun startVpnCheck_uses_default_interval() {
+        MobileComplianceBasics.setVpnProbeForTesting(fakeVpnProbe(VpnProbeOutcome.NO_VPN))
+        MobileComplianceBasics.startVpnCheck({})
+        assertTrue(MobileComplianceBasics.isVpnCheckRunning())
         MobileComplianceBasics.stopVpnCheck()
     }
 
