@@ -1,0 +1,18 @@
+# Machine-local build environment (see scripts/local.env.example)
+scripts/local.env.sh
+
+# Android
+android/.gradle/
+android/**/build/
+android/local.properties
+
+# iOS / Xcode
+ios/**/build/
+ios/TestApp/build/
+ios/**/.build/
+ios/**/DerivedData/
+*.xcuserstate
+*.xcuserdatad/
+
+# macOS
+.DS_Store

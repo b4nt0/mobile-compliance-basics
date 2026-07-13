@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">MCB Test App</string>
+    <string name="vpn_one_time">VPN Check (One-time)</string>
+    <string name="vpn_continuous">VPN Check (Continuous)</string>
+    <string name="vpn_section">VPN Detection</string>
+    <string name="result_compliant">Compliant (no VPN)</string>
+    <string name="result_non_compliant">Non-compliant (VPN active)</string>
+    <string name="result_undefined">Undefined</string>
+    <string name="continuous_banner_idle">Continuous check stopped</string>
+</resources>

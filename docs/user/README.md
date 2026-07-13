@@ -1,9 +1,14 @@
 # Mobile compliance basics SDK user documentation
 
-This directory contains documentation for the developer integrating the SDK for 
-Android and iOS.
+Documentation for developers integrating the SDK:
 
-- SDK functions
-- Installation instructions
-- API documentation
-- Instructions for your LLM
+- [Installation](installation.md)
+- [VPN detection API](vpn-detection.md)
+
+## Quick start
+
+**Android:** initialize once, then call `MobileComplianceBasics.checkVpn()`.
+
+**iOS:** import `MobileComplianceBasics`, use `MobileComplianceBasics.shared.checkVpn()`.
+
+See [installation](installation.md) for AAR/DYLIB setup.

@@ -1,0 +1,21 @@
+name: MCBTestApp
+options:
+  bundleIdPrefix: com.mobilecompliancebasics
+  deploymentTarget:
+    iOS: "14.0"
+packages:
+  MobileComplianceBasics:
+    path: ../MobileComplianceBasics
+targets:
+  TestApp:
+    type: application
+    platform: iOS
+    sources:
+      - TestApp
+    dependencies:
+      - package: MobileComplianceBasics
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.mobilecompliancebasics.testapp
+      INFOPLIST_FILE: TestApp/Info.plist
+      SWIFT_VERSION: "5.9"
+      TARGETED_DEVICE_FAMILY: "1,2"

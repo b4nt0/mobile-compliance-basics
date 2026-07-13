@@ -1,3 +1,3 @@
 # iOS
 
-The SDK targets Android API versions 14 and newer.
+The SDK targets iOS API versions 14 and newer.
